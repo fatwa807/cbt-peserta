@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform Tryout CBT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <!-- Banner peringatan jika config.js belum diisi -->
+  <div id="config-warning" class="config-banner hidden">
+    <strong>Konfigurasi belum lengkap:</strong> Silakan isi <code>SUPABASE_PUBLISHABLE_KEY</code> di file <code>config.js</code> terlebih dahulu.
+  </div>
+
+  <!-- HEADER UTAMA (disembunyikan saat mode ruang ujian) -->
+  <header id="main-header" class="site-header">
+    <div class="container header-inner">
+      <a href="#katalog" class="brand" id="brand-home-link">
+        <img id="brand-logo" class="brand-logo hidden" alt="Logo Brand" />
+        <div id="brand-logo-fallback" class="brand-logo-fallback">CBT</div>
+        <div class="brand-text">
+          <span id="brand-name" class="brand-name">Platform CBT</span>
+          <span id="brand-tagline" class="brand-tagline">Simulasi Ujian &amp; Pembahasan Lengkap</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <button type="button" class="nav-btn active" data-view="catalog">Katalog Paket</button>
+        <button type="button" class="nav-btn" data-view="dashboard" id="nav-dashboard-btn">Dashboard Saya</button>
+      </nav>
+
+      <div class="header-actions">
+        <div id="auth-guest-actions" class="auth-actions">
+          <button type="button" class="btn btn-ghost" id="btn-open-login">Masuk</button>
+          <button type="button" class="btn btn-primary" id="btn-open-register">Daftar Gratis</button>
+        </div>
+
+        <div id="auth-user-menu" class="user-menu hidden">
+          <button type="button" class="user-chip" id="btn-profile-modal" title="Edit Profil">
+            <span class="user-avatar" id="header-user-avatar">P</span>
+            <span class="user-name" id="header-user-name">Peserta</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Keluar</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main id="app-main">
+    <!-- ==================== VIEW 1: KATALOG PAKET ==================== -->
+    <section id="view-catalog" class="view-section">
+      <div class="hero">
+        <div class="container hero-inner">
+          <div class="hero-copy">
+            <span class="hero-badge" id="hero-badge">Sistem Ujian CBT Online</span>
+            <h1 id="hero-title">Latihan Tryout Terukur dengan Pembahasan Lengkap</h1>
+            <p id="hero-subtitle">Kerjakan simulasi soal sesuai waktu ujian asli, dapatkan rincian skor per subtes secara otomatis, dan pelajari pembahasan setiap nomor.</p>
+            <div class="hero-cta">
+              <a href="#daftar-paket" class="btn btn-primary btn-lg">Lihat Paket Ujian</a>
+              <button type="button" class="btn btn-outline btn-lg hidden" id="btn-hero-dashboard">Buka Dashboard Saya</button>
+              <button type="button" class="btn btn-outline btn-lg" id="btn-hero-register">Buat Akun Peserta</button>
+            </div>
+          </div>
+          <div class="hero-highlights">
+            <div class="highlight-card">
+              <div class="highlight-icon">⏱️</div>
+              <div>
+                <strong>Timer Server Akurat</strong>
+                <p>Waktu ujian dikunci di server dan progres tersimpan otomatis.</p>
+              </div>
+            </div>
+            <div class="highlight-card">
+              <div class="highlight-icon">⚡</div>
+              <div>
+                <strong>Aktivasi Instan</strong>
+                <p>Bayar otomatis via QRIS / VA / E-Wallet langsung terbuka.</p>
+              </div>
+            </div>
+            <div class="highlight-card">
+              <div class="highlight-icon">📊</div>
+              <div>
+                <strong>Skor &amp; Pembahasan</strong>
+                <p>Analisis nilai per subtes dan kunci pembahasan langsung muncul.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="daftar-paket" class="container catalog-section">
+        <div class="section-head">
+          <div>
+            <h2>Pilih Paket Ujian</h2>
+            <p class="muted">Mulai dari paket gratis atau aktifkan paket premium untuk simulasi lengkap.</p>
+          </div>
+          <div class="catalog-controls">
+            <input type="search" id="catalog-search" class="input" placeholder="Cari judul paket..." />
+          </div>
+        </div>
+
+        <div id="category-pills" class="pill-row"></div>
+
+        <div id="packages-grid" class="packages-grid">
+          <div class="empty-state">Memuat daftar paket ujian...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: DASHBOARD PESERTA ==================== -->
+    <section id="view-dashboard" class="view-section hidden">
+      <div class="container dashboard-wrap">
+        <div class="dashboard-header">
+          <div>
+            <h1>Dashboard Peserta</h1>
+            <p class="muted" id="dashboard-greeting">Pantau paket aktif, riwayat skor, dan status pesanan Anda.</p>
+          </div>
+          <div class="dashboard-header-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-dashboard">Muat Ulang Data</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-goto-catalog">+ Jelajahi Paket</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Paket Aktif</span>
+            <strong class="stat-value" id="dash-stat-packages">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Ujian Selesai</span>
+            <strong class="stat-value" id="dash-stat-attempts">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Skor Tertinggi</span>
+            <strong class="stat-value" id="dash-stat-best">-</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Pesanan Menunggu</span>
+            <strong class="stat-value" id="dash-stat-pending">0</strong>
+          </div>
+        </div>
+
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-dash-tab="my-packages">Paket Saya</button>
+          <button type="button" class="tab-btn" data-dash-tab="my-history">Riwayat &amp; Pembahasan</button>
+          <button type="button" class="tab-btn" data-dash-tab="my-orders">Pesanan Saya</button>
+        </div>
+
+        <div id="dash-tab-my-packages" class="dash-panel">
+          <div id="my-packages-grid" class="packages-grid"></div>
+        </div>
+
+        <div id="dash-tab-my-history" class="dash-panel hidden">
+          <div id="my-history-list" class="stack-list"></div>
+        </div>
+
+        <div id="dash-tab-my-orders" class="dash-panel hidden">
+          <div id="my-orders-list" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RUANG UJIAN CBT ==================== -->
+    <section id="view-exam" class="view-section hidden">
+      <div class="exam-topbar">
+        <div class="exam-topbar-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-exit-exam" title="Kembali ke Dashboard (waktu tetap berjalan)">← Keluar</button>
+          <div class="exam-title-wrap">
+            <strong id="exam-package-title">Memuat Ujian...</strong>
+            <span id="exam-progress-meta" class="exam-meta">0 / 0 terjawab</span>
+          </div>
+        </div>
+
+        <div class="exam-topbar-right">
+          <div id="exam-timer" class="exam-timer" aria-live="polite">--:--</div>
+          <button type="button" class="btn btn-outline btn-sm mobile-only" id="btn-toggle-nav-drawer">Nomor Soal</button>
+          <button type="button" class="btn btn-success btn-sm" id="btn-open-submit-modal">Selesai Ujian</button>
+        </div>
+      </div>
+
+      <div class="exam-layout container">
+        <article class="exam-main-card">
+          <div class="question-header">
+            <div class="question-badges">
+              <span class="badge badge-indigo" id="q-number-badge">Soal 1</span>
+              <span class="badge badge-slate" id="q-subtest-badge">Umum</span>
+            </div>
+            <div class="question-header-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-report-exam-question">⚑ Lapor Soal</button>
+            </div>
+          </div>
+
+          <div id="q-image-wrap" class="question-image-wrap hidden">
+            <img id="q-image" alt="Gambar Soal" />
+            <span class="image-hint">Klik gambar untuk memperbesar</span>
+          </div>
+
+          <div id="q-text" class="question-text">Memuat soal...</div>
+
+          <div id="q-options" class="options-list"></div>
+
+          <div class="question-footer">
+            <button type="button" class="btn btn-outline" id="btn-prev-q">← Sebelumnya</button>
+            <label class="ragu-toggle">
+              <input type="checkbox" id="chk-ragu" />
+              <span>Ragu-ragu</span>
+            </label>
+            <button type="button" class="btn btn-primary" id="btn-next-q">Selanjutnya →</button>
+          </div>
+        </article>
+
+        <aside id="exam-nav-panel" class="exam-sidebar">
+          <div class="sidebar-card">
+            <div class="sidebar-head">
+              <strong>Navigasi Soal</strong>
+              <button type="button" class="btn btn-ghost btn-sm mobile-only" id="btn-close-nav-drawer">Tutup</button>
+            </div>
+            <div id="exam-nav-grid" class="nav-grid"></div>
+            <div class="nav-legend">
+              <span><i class="dot dot-answered"></i> Terjawab</span>
+              <span><i class="dot dot-ragu"></i> Ragu-ragu</span>
+              <span><i class="dot dot-empty"></i> Belum dijawab</span>
+            </div>
+            <button type="button" class="btn btn-success btn-block" id="btn-sidebar-submit">Selesai &amp; Kumpulkan</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: HASIL & PEMBAHASAN ==================== -->
+    <section id="view-review" class="view-section hidden">
+      <div class="container review-wrap">
+        <div class="review-topbar">
+          <button type="button" class="btn btn-outline btn-sm" id="btn-back-from-review">← Kembali ke Dashboard</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-retake-from-review">Kerjakan Lagi</button>
+        </div>
+
+        <div class="score-hero-card">
+          <div>
+            <span class="badge badge-green" id="review-status-badge">Selesai</span>
+            <h1 id="review-package-title">Hasil Ujian</h1>
+            <p class="muted" id="review-submitted-at"></p>
+          </div>
+          <div class="score-numbers">
+            <div class="score-box primary">
+              <span>Total Skor</span>
+              <strong id="review-total-score">0</strong>
+            </div>
+            <div class="score-box">
+              <span>Jawaban Benar</span>
+              <strong id="review-correct-ratio">0 / 0</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Rincian Skor per Subtes</h3>
+          <div id="review-subtest-grid" class="subtest-grid"></div>
+        </div>
+
+        <div class="review-filter-bar">
+          <h3>Pembahasan Soal</h3>
+          <div class="pill-row" id="review-filter-pills">
+            <button type="button" class="pill active" data-rev-filter="all">Semua</button>
+            <button type="button" class="pill" data-rev-filter="correct">Benar</button>
+            <button type="button" class="pill" data-rev-filter="wrong">Salah</button>
+            <button type="button" class="pill" data-rev-filter="empty">Kosong</button>
+          </div>
+        </div>
+
+        <div id="review-items-list" class="stack-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer id="main-footer" class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong id="footer-brand-name">Platform CBT</strong>
+        <p class="muted" id="footer-tagline">Belajar terarah, hasil maksimal.</p>
+      </div>
+      <div class="footer-contacts">
+        <a id="footer-wa-link" class="btn btn-outline btn-sm hidden" target="_blank" rel="noopener noreferrer">Hubungi WhatsApp Admin</a>
+        <a id="footer-email-link" class="muted hidden"></a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: LOGIN / DAFTAR ==================== -->
+  <div id="modal-auth" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3 id="auth-modal-title">Masuk Akun Peserta</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-auth" aria-label="Tutup">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-switch">
+          <button type="button" class="auth-tab active" data-auth-mode="login">Masuk</button>
+          <button type="button" class="auth-tab" data-auth-mode="register">Daftar Baru</button>
+        </div>
+
+        <form id="auth-form" class="form-stack">
+          <div id="auth-name-field" class="field hidden">
+            <label for="auth-fullname">Nama Lengkap</label>
+            <input type="text" id="auth-fullname" class="input" placeholder="Contoh: Budi Santoso" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label for="auth-email">Email</label>
+            <input type="email" id="auth-email" class="input" placeholder="nama@email.com" required autocomplete="email" />
+          </div>
+          <div class="field">
+            <label for="auth-password">Kata Sandi</label>
+            <input type="password" id="auth-password" class="input" placeholder="Minimal 6 karakter" required minlength="6" autocomplete="current-password" />
+          </div>
+
+          <div id="auth-message" class="inline-alert hidden"></div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btn-auth-submit">Masuk</button>
+        </form>
+
+        <div id="google-login-wrap" class="hidden">
+          <div class="divider"><span>atau</span></div>
+          <button type="button" class="btn btn-outline btn-block" id="btn-google-login">Lanjutkan dengan Google</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDIT PROFIL ==================== -->
+  <div id="modal-profile" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Profil Peserta</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-profile">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="profile-form" class="form-stack">
+          <div class="field">
+            <label for="profile-email">Email Akun</label>
+            <input type="email" id="profile-email" class="input" disabled />
+          </div>
+          <div class="field">
+            <label for="profile-fullname">Nama Lengkap</label>
+            <input type="text" id="profile-fullname" class="input" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-save-profile">Simpan Perubahan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHECKOUT PEMBAYARAN ==================== -->
+  <div id="modal-checkout" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-md">
+      <div class="modal-head">
+        <h3>Aktivasi Paket Ujian</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-checkout">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="checkout-summary">
+          <div>
+            <span class="badge badge-indigo" id="checkout-pkg-cat">Paket</span>
+            <h4 id="checkout-pkg-title">Nama Paket</h4>
+            <p class="muted" id="checkout-pkg-meta">Durasi 100 menit</p>
+          </div>
+          <div class="checkout-price" id="checkout-pkg-price">Rp0</div>
+        </div>
+
+        <div id="checkout-status-box" class="inline-alert hidden"></div>
+
+        <!-- Tab Metode Bayar -->
+        <div id="checkout-method-tabs" class="auth-switch">
+          <button type="button" class="auth-tab active" data-pay-tab="midtrans" id="tab-pay-midtrans">⚡ Otomatis (Midtrans)</button>
+          <button type="button" class="auth-tab" data-pay-tab="qris_manual" id="tab-pay-qris">📷 QRIS Manual</button>
+        </div>
+
+        <!-- Panel Midtrans Otomatis -->
+        <div id="panel-pay-midtrans" class="pay-panel">
+          <div class="pay-info-box">
+            <strong>Aktivasi Otomatis 24 Jam</strong>
+            <p class="muted">Mendukung QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, dll.), GoPay, ShopeePay, dan kartu. Paket langsung aktif begitu pembayaran terkonfirmasi.</p>
+            <p id="midtrans-sandbox-note" class="sandbox-pill hidden">Mode Uji Coba (Sandbox) Aktif</p>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg btn-block" id="btn-pay-midtrans">Bayar Sekarang (Otomatis)</button>
+          <button type="button" class="btn btn-outline btn-block hidden" id="btn-check-order-status">Cek Status Pembayaran</button>
+        </div>
+
+        <!-- Panel QRIS Manual -->
+        <div id="panel-pay-qris" class="pay-panel hidden">
+          <div class="qris-box">
+            <img id="checkout-qris-img" class="qris-img hidden" alt="Kode QRIS Pembayaran" />
+            <p id="checkout-qris-empty" class="muted hidden">Gambar QRIS belum dipasang oleh admin. Silakan hubungi admin melalui WhatsApp.</p>
+            <p class="qris-note">Scan QRIS di atas dan transfer tepat sebesar <strong id="qris-exact-amount">Rp0</strong>.</p>
+          </div>
+
+          <form id="qris-manual-form" class="form-stack">
+            <div class="field">
+              <label for="qris-proof-note">Catatan / Nama Pengirim / 4 Digit Terakhir Ref (Opsional)</label>
+              <input type="text" id="qris-proof-note" class="input" placeholder="Contoh: Transfer a.n. Budi via Dana" maxlength="160" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="btn-submit-qris">Saya Sudah Transfer (Kirim Konfirmasi)</button>
+          </form>
+
+          <a id="btn-qris-wa-confirm" class="btn btn-success btn-block hidden" target="_blank" rel="noopener noreferrer">Kirim Bukti via WhatsApp Admin</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KONFIRMASI SELESAI UJIAN ==================== -->
+  <div id="modal-submit-exam" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Kumpulkan Jawaban?</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-submit-exam">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted">Pastikan Anda sudah memeriksa kembali jawaban sebelum mengakhiri ujian. Setelah dikumpulkan, skor dan pembahasan langsung ditampilkan.</p>
+        <div class="submit-summary-grid">
+          <div class="mini-stat green">
+            <span>Terjawab</span>
+            <strong id="sum-answered">0</strong>
+          </div>
+          <div class="mini-stat amber">
+            <span>Ragu-ragu</span>
+            <strong id="sum-ragu">0</strong>
+          </div>
+          <div class="mini-stat slate">
+            <span>Kosong</span>
+            <strong id="sum-empty">0</strong>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="modal-submit-exam">Periksa Lagi</button>
+          <button type="button" class="btn btn-success" id="btn-confirm-submit-exam">Ya, Kumpulkan Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LAPOR SOAL ==================== -->
+  <div id="modal-report" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-sm">
+      <div class="modal-head">
+        <h3>Laporkan Soal</h3>
+        <button type="button" class="modal-close" data-close-modal="modal-report">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="muted" id="report-target-label">Laporkan kendala pada soal ini (salah ketik, gambar buram, atau kunci kurang tepat).</p>
+        <form id="report-form" class="form-stack">
+          <div class="field">
+            <label for="report-note">Keterangan Laporan</label>
+            <textarea id="report-note" class="input" rows="4" required placeholder="Jelaskan letak kesalahan atau kendala soal..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btn-submit-report">Kirim Laporan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ZOOM GAMBAR SOAL ==================== -->
+  <div id="modal-image-zoom" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="zoom-card">
+      <button type="button" class="zoom-close" data-close-modal="modal-image-zoom">×</button>
+      <img id="zoomed-image" alt="Perbesar gambar soal" />
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
